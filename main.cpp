@@ -5,12 +5,31 @@
 #include <cstdlib>
 #include <thread>
 #include <chrono>
-
+#include <map>
+#include <sstream>
 
 const std::string PASS = "1234";
 const std::string PASSWORDS_PATH = "/home/testuser/Desktop/Work/ObsidianMaster/Работа/Пароли.md";
 const int SHIFR_STEP = 3;
 
+std::map<std::string, std::string> load_env(const std::string& filename) {
+    std::map<std::string, std::string> env;
+    std::ifstream file(filename);
+    std::string line;
+
+    while (std::getline(file, line)) {
+        // Пропускаем пустые строки и комментарии
+        if (line.empty() || line[0] == '#') continue;
+
+        size_t delimiter_pos = line.find('=');
+        if (delimiter_pos != std::string::npos) {
+            std::string key = line.substr(0, delimiter_pos);
+            std::string value = line.substr(delimiter_pos + 1);
+            env[key] = value;
+        }
+    }
+    return env;
+}
 
 std::string encode_string(std::string decode_pass) {
     for(char &c : decode_pass  ) {
@@ -110,6 +129,12 @@ void encode_passwords() {
 
 
 int main(int argc, char* argv[]) {
+    auto config = load_env(".env");
+
+    // Теперь используем значения из конфига
+    std::string PASSWORDS_PATH = config["PASSWORDS_PATH"];
+    int SHIFR_STEP = std::stoi(config["SHIFR_STEP"]);
+
     if (argc > 1) {
         std::string arg = argv[1]; 
         
